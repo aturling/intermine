@@ -93,7 +93,7 @@ public class EntrezPublicationsRetriever
     private ItemFactory itemFactory;
     private boolean loadFullRecord = false;
     private Map<String, Item> meshTerms = new HashMap<String, Item>();
-    private static final int POSTGRES_INDEX_SIZE = 2712;
+    private static final int POSTGRES_INDEX_SIZE = 800;
     protected static final String PROP_KEY = "ncbi.eutils.apiKey";
 
     /**
@@ -230,14 +230,16 @@ public class EntrezPublicationsRetriever
                             fromServerMap = new HashMap<String, Map<String, Object>>();
                             Throwable throwable = null;
                             try {
+                                // E-utilities responses start with a DOCTYPE; it is
+                                // accepted, but the DTD and external entities are never fetched
                                 if (loadFullRecord) {
-                                    SAXParser.parse(new InputSource(
+                                    SAXParser.parseAllowingDoctype(new InputSource(
                                                     new StringReader(buf.toString())),
-                                            new FullRecordHandler(fromServerMap), false);
+                                            new FullRecordHandler(fromServerMap));
                                 } else {
-                                    SAXParser.parse(new InputSource(
+                                    SAXParser.parseAllowingDoctype(new InputSource(
                                                     new StringReader(buf.toString())),
-                                            new SummaryRecordHandler(fromServerMap), false);
+                                            new SummaryRecordHandler(fromServerMap));
                                 }
                             } catch (Throwable e) {
                                 LOG.error("Couldn't parse PubMed XML", e);
